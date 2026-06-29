@@ -112,7 +112,7 @@
       "file": "高中/必修第二册-知识点",
       "section": "高中数学",
       "label": "必修第二册",
-      "done": false
+      "done": true
     },
     {
       "file": "高中/必修第三册-知识点",
@@ -201,5 +201,5 @@
       "skipped": true
     }
   ],
-  "last_processed": "高中/必修第一册-知识点"
+  "last_processed": "高中/必修第二册-知识点"
 }
