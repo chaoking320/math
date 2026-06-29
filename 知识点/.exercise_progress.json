@@ -14,7 +14,7 @@
     {"file": "初中/七年级上册-知识点", "section": "初中数学", "label": "七年级上册", "done": true},
     {"file": "初中/七年级下册-知识点", "section": "初中数学", "label": "七年级下册", "done": true},
     {"file": "初中/八年级上册-知识点", "section": "初中数学", "label": "八年级上册", "done": true},
-    {"file": "初中/八年级下册-知识点", "section": "初中数学", "label": "八年级下册", "done": false},
+    {"file": "初中/八年级下册-知识点", "section": "初中数学", "label": "八年级下册", "done": true},
     {"file": "初中/九年级上册-知识点", "section": "初中数学", "label": "九年级上册", "done": false},
     {"file": "初中/九年级下册-知识点", "section": "初中数学", "label": "九年级下册", "done": false},
     {"file": "高中/必修第一册-知识点", "section": "高中数学", "label": "必修第一册", "done": false},
@@ -33,5 +33,5 @@
     {"file": "大学/常微分方程-知识点", "section": "大学数学", "label": "常微分方程", "done": true, "skipped": true},
     {"file": "大学/复变函数-知识点", "section": "大学数学", "label": "复变函数", "done": true, "skipped": true}
   ],
-  "last_processed": "初中/八年级上册-知识点"
+  "last_processed": "初中/八年级下册-知识点"
 }
