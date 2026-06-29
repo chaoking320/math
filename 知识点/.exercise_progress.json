@@ -1,37 +1,205 @@
 {
   "files": [
-    {"file": "小学/一年级上册-知识点", "section": "小学数学", "label": "一年级上册", "done": true},
-    {"file": "小学/一年级下册-知识点", "section": "小学数学", "label": "一年级下册", "done": true},
-    {"file": "小学/二年级上册-知识点", "section": "小学数学", "label": "二年级上册", "done": true},
-    {"file": "小学/二年级下册-知识点", "section": "小学数学", "label": "二年级下册", "done": true},
-    {"file": "小学/三年级上册-知识点", "section": "小学数学", "label": "三年级上册", "done": true},
-    {"file": "小学/三年级下册-知识点", "section": "小学数学", "label": "三年级下册", "done": true},
-    {"file": "小学/四年级上下册-知识点", "section": "小学数学", "label": "四年级", "done": true},
-    {"file": "小学/五年级上册-知识点", "section": "小学数学", "label": "五年级上册", "done": true},
-    {"file": "小学/五年级下册-知识点", "section": "小学数学", "label": "五年级下册", "done": true},
-    {"file": "初中/六年级上册-知识点", "section": "初中数学", "label": "六年级上册", "done": true},
-    {"file": "初中/六年级下册-知识点", "section": "初中数学", "label": "六年级下册", "done": true},
-    {"file": "初中/七年级上册-知识点", "section": "初中数学", "label": "七年级上册", "done": true},
-    {"file": "初中/七年级下册-知识点", "section": "初中数学", "label": "七年级下册", "done": true},
-    {"file": "初中/八年级上册-知识点", "section": "初中数学", "label": "八年级上册", "done": true},
-    {"file": "初中/八年级下册-知识点", "section": "初中数学", "label": "八年级下册", "done": true},
-    {"file": "初中/九年级上册-知识点", "section": "初中数学", "label": "九年级上册", "done": true},
-    {"file": "初中/九年级下册-知识点", "section": "初中数学", "label": "九年级下册", "done": true},
-    {"file": "高中/必修第一册-知识点", "section": "高中数学", "label": "必修第一册", "done": false},
-    {"file": "高中/必修第二册-知识点", "section": "高中数学", "label": "必修第二册", "done": false},
-    {"file": "高中/必修第三册-知识点", "section": "高中数学", "label": "必修第三册", "done": false},
-    {"file": "高中/必修第四册-知识点", "section": "高中数学", "label": "必修第四册", "done": false},
-    {"file": "高中/选择性必修第一册-知识点", "section": "高中数学", "label": "选择性必修第一册", "done": false},
-    {"file": "高中/选择性必修第二册-知识点", "section": "高中数学", "label": "选择性必修第二册", "done": false},
-    {"file": "高中/选择性必修第三册-知识点", "section": "高中数学", "label": "选择性必修第三册", "done": false},
-    {"file": "大学/高等数学（上）-知识点", "section": "大学数学", "label": "高等数学（上）", "done": true, "skipped": true},
-    {"file": "大学/高等数学（下）-知识点", "section": "大学数学", "label": "高等数学（下）", "done": true, "skipped": true},
-    {"file": "大学/线性代数-知识点", "section": "大学数学", "label": "线性代数", "done": true, "skipped": true},
-    {"file": "大学/概率论与数理统计-知识点", "section": "大学数学", "label": "概率论与数理统计", "done": true, "skipped": true},
-    {"file": "大学/运筹学-知识点", "section": "大学数学", "label": "运筹学", "done": true, "skipped": true},
-    {"file": "大学/离散数学-知识点", "section": "大学数学", "label": "离散数学", "done": true, "skipped": true},
-    {"file": "大学/常微分方程-知识点", "section": "大学数学", "label": "常微分方程", "done": true, "skipped": true},
-    {"file": "大学/复变函数-知识点", "section": "大学数学", "label": "复变函数", "done": true, "skipped": true}
+    {
+      "file": "小学/一年级上册-知识点",
+      "section": "小学数学",
+      "label": "一年级上册",
+      "done": true
+    },
+    {
+      "file": "小学/一年级下册-知识点",
+      "section": "小学数学",
+      "label": "一年级下册",
+      "done": true
+    },
+    {
+      "file": "小学/二年级上册-知识点",
+      "section": "小学数学",
+      "label": "二年级上册",
+      "done": true
+    },
+    {
+      "file": "小学/二年级下册-知识点",
+      "section": "小学数学",
+      "label": "二年级下册",
+      "done": true
+    },
+    {
+      "file": "小学/三年级上册-知识点",
+      "section": "小学数学",
+      "label": "三年级上册",
+      "done": true
+    },
+    {
+      "file": "小学/三年级下册-知识点",
+      "section": "小学数学",
+      "label": "三年级下册",
+      "done": true
+    },
+    {
+      "file": "小学/四年级上下册-知识点",
+      "section": "小学数学",
+      "label": "四年级",
+      "done": true
+    },
+    {
+      "file": "小学/五年级上册-知识点",
+      "section": "小学数学",
+      "label": "五年级上册",
+      "done": true
+    },
+    {
+      "file": "小学/五年级下册-知识点",
+      "section": "小学数学",
+      "label": "五年级下册",
+      "done": true
+    },
+    {
+      "file": "初中/六年级上册-知识点",
+      "section": "初中数学",
+      "label": "六年级上册",
+      "done": true
+    },
+    {
+      "file": "初中/六年级下册-知识点",
+      "section": "初中数学",
+      "label": "六年级下册",
+      "done": true
+    },
+    {
+      "file": "初中/七年级上册-知识点",
+      "section": "初中数学",
+      "label": "七年级上册",
+      "done": true
+    },
+    {
+      "file": "初中/七年级下册-知识点",
+      "section": "初中数学",
+      "label": "七年级下册",
+      "done": true
+    },
+    {
+      "file": "初中/八年级上册-知识点",
+      "section": "初中数学",
+      "label": "八年级上册",
+      "done": true
+    },
+    {
+      "file": "初中/八年级下册-知识点",
+      "section": "初中数学",
+      "label": "八年级下册",
+      "done": true
+    },
+    {
+      "file": "初中/九年级上册-知识点",
+      "section": "初中数学",
+      "label": "九年级上册",
+      "done": true
+    },
+    {
+      "file": "初中/九年级下册-知识点",
+      "section": "初中数学",
+      "label": "九年级下册",
+      "done": true
+    },
+    {
+      "file": "高中/必修第一册-知识点",
+      "section": "高中数学",
+      "label": "必修第一册",
+      "done": true
+    },
+    {
+      "file": "高中/必修第二册-知识点",
+      "section": "高中数学",
+      "label": "必修第二册",
+      "done": false
+    },
+    {
+      "file": "高中/必修第三册-知识点",
+      "section": "高中数学",
+      "label": "必修第三册",
+      "done": false
+    },
+    {
+      "file": "高中/必修第四册-知识点",
+      "section": "高中数学",
+      "label": "必修第四册",
+      "done": false
+    },
+    {
+      "file": "高中/选择性必修第一册-知识点",
+      "section": "高中数学",
+      "label": "选择性必修第一册",
+      "done": false
+    },
+    {
+      "file": "高中/选择性必修第二册-知识点",
+      "section": "高中数学",
+      "label": "选择性必修第二册",
+      "done": false
+    },
+    {
+      "file": "高中/选择性必修第三册-知识点",
+      "section": "高中数学",
+      "label": "选择性必修第三册",
+      "done": false
+    },
+    {
+      "file": "大学/高等数学（上）-知识点",
+      "section": "大学数学",
+      "label": "高等数学（上）",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/高等数学（下）-知识点",
+      "section": "大学数学",
+      "label": "高等数学（下）",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/线性代数-知识点",
+      "section": "大学数学",
+      "label": "线性代数",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/概率论与数理统计-知识点",
+      "section": "大学数学",
+      "label": "概率论与数理统计",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/运筹学-知识点",
+      "section": "大学数学",
+      "label": "运筹学",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/离散数学-知识点",
+      "section": "大学数学",
+      "label": "离散数学",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/常微分方程-知识点",
+      "section": "大学数学",
+      "label": "常微分方程",
+      "done": true,
+      "skipped": true
+    },
+    {
+      "file": "大学/复变函数-知识点",
+      "section": "大学数学",
+      "label": "复变函数",
+      "done": true,
+      "skipped": true
+    }
   ],
-  "last_processed": "初中/九年级下册-知识点"
+  "last_processed": "高中/必修第一册-知识点"
 }
