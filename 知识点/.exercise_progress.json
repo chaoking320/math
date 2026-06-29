@@ -154,7 +154,7 @@
       "file": "大学/高等数学（下）-知识点",
       "section": "大学数学",
       "label": "高等数学（下）",
-      "done": false
+      "done": true
     },
     {
       "file": "大学/线性代数-知识点",
@@ -193,5 +193,5 @@
       "done": false
     }
   ],
-  "last_processed": "大学/高等数学（上）-知识点"
+  "last_processed": "大学/高等数学（下）-知识点"
 }
