@@ -166,7 +166,7 @@
       "file": "大学/概率论与数理统计-知识点",
       "section": "大学数学",
       "label": "概率论与数理统计",
-      "done": false
+      "done": true
     },
     {
       "file": "大学/运筹学-知识点",
@@ -193,5 +193,5 @@
       "done": false
     }
   ],
-  "last_processed": "大学/线性代数-知识点"
+  "last_processed": "大学/概率论与数理统计-知识点"
 }
