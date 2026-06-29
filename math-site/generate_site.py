@@ -31,7 +31,10 @@ TEMPLATES['base'] = '''<!DOCTYPE html>
     <div class="layout">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <h2>📐 数学知识库</h2>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <h2>📐 数学知识库</h2>
+                    <button id="dark-toggle" onclick="toggleDarkMode()" style="background:none;border:1px solid var(--border);border-radius:6px;padding:0.25rem 0.5rem;cursor:pointer;font-size:1rem;line-height:1;">🌙</button>
+                </div>
             </div>
             <nav class="sidebar-nav">__SIDEBAR__</nav>
         </aside>
@@ -44,9 +47,32 @@ TEMPLATES['base'] = '''<!DOCTYPE html>
         </main>
     </div>
     <script>
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
-        }
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+// 深色模式切换
+function toggleDarkMode() {
+    var html = document.documentElement;
+    var btn = document.getElementById('dark-toggle');
+    if (html.getAttribute('data-theme') === 'dark') {
+        html.removeAttribute('data-theme');
+        btn.textContent = '🌙';
+        localStorage.setItem('math-theme', 'light');
+    } else {
+        html.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️';
+        localStorage.setItem('math-theme', 'dark');
+    }
+}
+
+// 初始化主题
+(function() {
+    var saved = localStorage.getItem('math-theme');
+    if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme:dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+})();
 
         // ── 练习区交互 ────────────────────────────
 
@@ -87,7 +113,9 @@ TEMPLATES['base'] = '''<!DOCTYPE html>
 TEMPLATES['styles'] = ''':root {
   --primary: #4f46e5;
   --primary-light: #818cf8;
+  --primary-dark: #3730a3;
   --bg: #ffffff;
+  --bg-secondary: #f8fafc;
   --sidebar-bg: #f8fafc;
   --text: #1e293b;
   --text-muted: #64748b;
@@ -95,9 +123,31 @@ TEMPLATES['styles'] = ''':root {
   --hover: #ede9fe;
   --green: #22c55e;
   --green-light: #f0fdf4;
+  --green-dark: #15803d;
   --green-border: #86efac;
   --orange: #f59e0b;
   --red: #ef4444;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.1);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+[data-theme="dark"] {
+  --primary: #818cf8;
+  --primary-light: #6366f1;
+  --primary-dark: #6366f1;
+  --bg: #0f172a;
+  --bg-secondary: #1e293b;
+  --sidebar-bg: #1e293b;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --hover: #334155;
+  --green-light: #052e16;
+  --green-border: #166534;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --card-shadow-hover: 0 4px 12px rgba(0,0,0,0.4);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--bg); line-height: 1.7; }
@@ -177,9 +227,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
   margin-top: 1.5rem;
   color: var(--green);
   font-weight: 700;
-}
-.exercise-section > h3::before {
-  content: "✏️ ";
 }
 
 .exercise-card {
@@ -288,6 +335,131 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-
   border-radius: 0 6px 6px 0;
 }
 .learn-tip strong { color: #b45309; }
+
+/* ── 首页卡片 ────────────────────────────── */
+
+.home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.home-card {
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+.home-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+}
+.home-card-icon { font-size: 1.8rem; margin-bottom: 0.25rem; }
+.home-card h3 { margin: 0.25rem 0; font-size: 1.05rem; }
+.home-card p { font-size: 0.8rem; color: var(--text-muted); margin: 0.25rem 0; }
+.home-card a {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.home-card a:hover { text-decoration: underline; }
+
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  margin: 0.5rem 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 3px;
+  transition: width 0.5s;
+}
+.progress-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ── 学习路径 ── */
+.path-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.path-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  transition: box-shadow 0.2s;
+  background: var(--bg);
+}
+.path-card:hover { box-shadow: var(--card-shadow-hover); }
+.path-badge {
+  display: inline-block;
+  color: white;
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.path-card h4 { margin: 0.5rem 0; font-size: 1.05rem; }
+.path-card a {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+.path-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.step {
+  background: var(--bg-secondary);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.step-arrow { color: var(--text-muted); font-size: 0.9rem; }
+
+/* ── 统计 ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.stat-card {
+  text-align: center;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.stat-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
 
 /* ── 页脚 ── */
 .footer {
@@ -508,45 +680,77 @@ def main():
     # 首页内容
     home_content = '''
 <h1>📐 数学知识库</h1>
-<p style="font-size:1.1rem;color:#64748b;margin-bottom:2rem;">从小学到大学，系统性数学学习平台 · 沪教版教材体系</p>
+<p style="font-size:1.1rem;color:var(--text-muted);margin-bottom:1.5rem;">从小学到大学 · 系统性数学学习平台 · 沪教版教材体系</p>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:2rem 0;">
-    <div style="background:#f0fdf4;border-radius:12px;padding:1.25rem;border:1px solid #bbf7d0;">
-        <h3 style="margin-top:0;color:#15803d;">🏫 小学</h3>
-        <p style="font-size:0.85rem;color:#64748b;">沪教版五四制 · 5年10学期</p>
-        <a href="/小学/五年级上册-知识点.html" style="color:#4f46e5;">开始学习 →</a>
+<div class="home-cards">
+    <div class="home-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);">
+        <div class="home-card-icon">🏫</div>
+        <h3>小学数学</h3>
+        <p>沪教版五四制 5年9册</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="progress-label">9/9 全部完成</span>
+        <a href="/小学/五年级上册-知识点.html">继续学习 →</a>
     </div>
-    <div style="background:#eff6ff;border-radius:12px;padding:1.25rem;border:1px solid #bfdbfe;">
-        <h3 style="margin-top:0;color:#1d4ed8;">🏛️ 初中</h3>
-        <p style="font-size:0.85rem;color:#64748b;">沪教版五四制 · 4年8学期</p>
-        <a href="/初中/六年级上册-知识点.html" style="color:#4f46e5;">开始学习 →</a>
+    <div class="home-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);">
+        <div class="home-card-icon">🏛️</div>
+        <h3>初中数学</h3>
+        <p>沪教版五四制 4年8册</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="progress-label">8/8 全部完成</span>
+        <a href="/初中/六年级上册-知识点.html">开始学习 →</a>
     </div>
-    <div style="background:#faf5ff;border-radius:12px;padding:1.25rem;border:1px solid #e9d5ff;">
-        <h3 style="margin-top:0;color:#7c3aed;">🎓 高中</h3>
-        <p style="font-size:0.85rem;color:#64748b;">沪教版 · 7册书</p>
-        <a href="/高中/必修第一册-知识点.html" style="color:#4f46e5;">开始学习 →</a>
+    <div class="home-card" style="background:linear-gradient(135deg,#faf5ff,#f3e8ff);">
+        <div class="home-card-icon">🎓</div>
+        <h3>高中数学</h3>
+        <p>人教A版 7册</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="progress-label">7/7 全部完成</span>
+        <a href="/高中/必修第一册-知识点.html">开始学习 →</a>
     </div>
-    <div style="background:#fefce8;border-radius:12px;padding:1.25rem;border:1px solid #fef08a;">
-        <h3 style="margin-top:0;color:#a16207;">📚 大学</h3>
-        <p style="font-size:0.85rem;color:#64748b;">8门核心课程</p>
-        <a href="/大学/高等数学（上）-知识点.html" style="color:#4f46e5;">开始学习 →</a>
+    <div class="home-card" style="background:linear-gradient(135deg,#fefce8,#fef9c3);">
+        <div class="home-card-icon">📚</div>
+        <h3>大学数学</h3>
+        <p>8门核心课程</p>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="progress-label">8/8 全部完成</span>
+        <a href="/大学/高等数学（上）-知识点.html">开始学习 →</a>
     </div>
 </div>
 
-<h2 style="margin-top:2rem;">🎯 暑假学习路径（闺女专属）</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;">
-        <span style="background:#22c55e;color:white;padding:0.15rem 0.5rem;border-radius:4px;font-size:0.75rem;font-weight:600;">优先</span>
-        <h4 style="margin:0.5rem 0;">五年级预习</h4>
-        <p style="font-size:0.85rem;color:#64748b;">小数乘除法 → 简易方程 → 几何面积</p>
-        <a href="/小学/五年级上册-知识点.html">开始 →</a>
+<h2 style="margin-top:2.5rem;">🎯 闺女专属 · 暑假学习路径</h2>
+<div class="path-cards">
+    <div class="path-card">
+        <span class="path-badge" style="background:#22c55e;">优先</span>
+        <h4>五年级预习</h4>
+        <div class="path-steps">
+            <span class="step">小数乘除法</span>
+            <span class="step-arrow">→</span>
+            <span class="step">简易方程</span>
+            <span class="step-arrow">→</span>
+            <span class="step">几何面积</span>
+        </div>
+        <a href="/小学/五年级上册-知识点.html">开始预习 →</a>
     </div>
-    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;">
-        <span style="background:#3b82f6;color:white;padding:0.15rem 0.5rem;border-radius:4px;font-size:0.75rem;font-weight:600;">复习</span>
-        <h4 style="margin:0.5rem 0;">四年级巩固</h4>
-        <p style="font-size:0.85rem;color:#64748b;">小数的意义和性质 → 基础运算</p>
-        <a href="/小学/四年级上下册-知识点.html">开始 →</a>
+    <div class="path-card">
+        <span class="path-badge" style="background:#3b82f6;">复习</span>
+        <h4>四年级巩固</h4>
+        <div class="path-steps">
+            <span class="step">小数意义</span>
+            <span class="step-arrow">→</span>
+            <span class="step">基础运算</span>
+            <span class="step-arrow">→</span>
+            <span class="step">综合练习</span>
+        </div>
+        <a href="/小学/四年级上下册-知识点.html">开始复习 →</a>
     </div>
+</div>
+
+<h2 style="margin-top:2.5rem;">📊 学习统计</h2>
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-number">32</div><div class="stat-label">已完成的册数</div></div>
+    <div class="stat-card"><div class="stat-number">1,600+</div><div class="stat-label">配套练习题</div></div>
+    <div class="stat-card"><div class="stat-number">🎯</div><div class="stat-label">交互式答题</div></div>
+    <div class="stat-card"><div class="stat-number">📖</div><div class="stat-label">完整知识点讲解</div></div>
 </div>
 '''
     
@@ -586,7 +790,8 @@ def main():
             home_links.append((title_line, f'{file_key}.html'))
             print(f'  OK {file_key}.html')
     
-    print(f'\n✅ 完成! 共生成 {len(home_links) + 1} 个页面')
+    total = len(home_links) + 1
+    print(f'\n[OK] 完成! 共生成 {total} 个页面')
     print(f'输出目录: {OUTPUT_DIR}')
 
 if __name__ == '__main__':
