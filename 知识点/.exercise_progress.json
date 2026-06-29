@@ -148,7 +148,7 @@
       "file": "大学/高等数学（上）-知识点",
       "section": "大学数学",
       "label": "高等数学（上）",
-      "done": false
+      "done": true
     },
     {
       "file": "大学/高等数学（下）-知识点",
@@ -193,5 +193,5 @@
       "done": false
     }
   ],
-  "last_processed": "高中/选择性必修第三册-知识点"
+  "last_processed": "大学/高等数学（上）-知识点"
 }
