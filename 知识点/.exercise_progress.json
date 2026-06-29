@@ -11,7 +11,7 @@
     {"file": "小学/五年级下册-知识点", "section": "小学数学", "label": "五年级下册", "done": true},
     {"file": "初中/六年级上册-知识点", "section": "初中数学", "label": "六年级上册", "done": true},
     {"file": "初中/六年级下册-知识点", "section": "初中数学", "label": "六年级下册", "done": true},
-    {"file": "初中/七年级上册-知识点", "section": "初中数学", "label": "七年级上册", "done": false},
+    {"file": "初中/七年级上册-知识点", "section": "初中数学", "label": "七年级上册", "done": true},
     {"file": "初中/七年级下册-知识点", "section": "初中数学", "label": "七年级下册", "done": false},
     {"file": "初中/八年级上册-知识点", "section": "初中数学", "label": "八年级上册", "done": false},
     {"file": "初中/八年级下册-知识点", "section": "初中数学", "label": "八年级下册", "done": false},
