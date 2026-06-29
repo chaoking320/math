@@ -148,57 +148,49 @@
       "file": "大学/高等数学（上）-知识点",
       "section": "大学数学",
       "label": "高等数学（上）",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/高等数学（下）-知识点",
       "section": "大学数学",
       "label": "高等数学（下）",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/线性代数-知识点",
       "section": "大学数学",
       "label": "线性代数",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/概率论与数理统计-知识点",
       "section": "大学数学",
       "label": "概率论与数理统计",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/运筹学-知识点",
       "section": "大学数学",
       "label": "运筹学",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/离散数学-知识点",
       "section": "大学数学",
       "label": "离散数学",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/常微分方程-知识点",
       "section": "大学数学",
       "label": "常微分方程",
-      "done": true,
-      "skipped": true
+      "done": false
     },
     {
       "file": "大学/复变函数-知识点",
       "section": "大学数学",
       "label": "复变函数",
-      "done": true,
-      "skipped": true
+      "done": false
     }
   ],
   "last_processed": "高中/选择性必修第三册-知识点"
