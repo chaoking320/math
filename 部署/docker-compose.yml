@@ -1,0 +1,242 @@
+version: '3.8'
+
+# ============================================
+# 智擎平台 + 数学站点 · 生产部署版（含内存限制）
+# 适用环境：4GB 内存服务器
+# 特点：
+#   1. 所有端口绑定 127.0.0.1
+#   2. 每个容器设置 memory 限制 + OOM 策略
+#   3. 新增数学站服务
+#   4. 宿主 Nginx 负责公网 SSL 终结
+# ============================================
+
+networks:
+  zhiqing-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbitmq-data:
+  minio-data:
+
+services:
+  # ── MySQL 8.0（最大内存户：512m）─────────────
+  mysql:
+    image: mysql:8.0
+    container_name: zhiqing-mysql
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-zhiqing}
+    command:
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --max_allowed_packet=64M
+      --innodb_buffer_pool_size=192M
+      --max_connections=100
+      --key_buffer_size=32M
+      --sort_buffer_size=2M
+      --read_buffer_size=2M
+      --read_rnd_buffer_size=2M
+      --tmp_table_size=32M
+      --max_heap_table_size=32M
+      --table_open_cache=256
+      --thread_cache_size=8
+      --innodb_flush_log_at_trx_commit=2
+      --innodb_log_file_size=48M
+      --slow_query_log=1
+      --long_query_time=2
+    # ── 内存限制 ──
+    deploy:
+      resources:
+        limits:
+          memory: 800m
+        
+    # OOM 时不要杀数据库！
+    oom_kill_disable: true
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis 7（轻量级：128m）───────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: zhiqing-redis
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    # ── 内存优化参数 ──
+    command: >
+      redis-server
+      --appendonly yes
+      --appendfsync everysec
+      --maxmemory 96mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --save 60 10000
+      --tcp-backlog 128
+      --maxclients 200
+      --hz 10
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+        
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ── RabbitMQ 3.13（中等：192m）────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: zhiqing-rabbitmq
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+      RABBITMQ_DEFAULT_VHOST: /
+      # ── Erlang VM 内存调优 ──
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 1:1"
+      RABBITMQ_IO_THREAD_POOL_SIZE: 2
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+        
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ── MinIO 对象存储（轻量：128m）────────────
+  minio:
+    image: minio/minio:latest
+    container_name: zhiqing-minio
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASS}
+      MINIO_BROWSER: "off"     # 关掉内置控制台节省资源（已有独立端口）
+    command: server /data --console-address ":9001"
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+        
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── 智擎应用（Java 重度用户：768m）──────────
+  app:
+    image: zhiqing-platform:${TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zhiqing-app
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:8082:80"            # 内嵌 Nginx（前端 SPA），仅本地
+      - "127.0.0.1:8083:8080"          # Java 后端 API，仅本地
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILE: ${SPRING_PROFILE:-prod}
+      # ── JVM 内存参数（关键！）───
+      JAVA_OPTS: >-
+        -Xms384m
+        -Xmx512m
+        -XX:+UseG1GC
+        -XX:MaxGCPauseMillis=200
+        -XX:+HeapDumpOnOutOfMemoryError
+        -XX:HeapDumpPath=/tmp/heap.hprof
+        -Djava.awt.headless=true
+        -Dfile.encoding=UTF-8
+        -Dsun.jnu.encoding=UTF-8
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-zhiqing}
+      DB_USER: root
+      DB_PASS: ${MYSQL_ROOT_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASS: ${RABBITMQ_PASS}
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_USER: ${MINIO_USER}
+      MINIO_PASS: ${MINIO_PASS}
+    # ── 内存限制 ──
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+        
+
+  # ── 数学知识库站点（极轻量：64m）───────────
+  math-site:
+    image: zhiqing-math:latest
+    build:
+      context: /opt/math
+      dockerfile: Dockerfile.math
+    container_name: zhiqing-math
+    restart: unless-stopped
+    networks:
+      - zhiqing-net
+    ports:
+      - "127.0.0.1:8081:80"             # 仅本地，由宿主 Nginx 反代
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+        
+    volumes:
+      - /opt/math/output:/usr/share/nginx/html
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微积分原理直观探索</title>
+    <!-- 引入 Tailwind CSS 进行现代样式设计 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 MathJax 渲染数学公式 -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+    <style>
+        /* 自定义滑块样式，使其看起来更精美 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 3px;
+        }
+        .tab-active {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border-left: 4px solid #3b82f6;
+        }
+        canvas {
+            touch-action: none; /* 防止移动端拖拽画布时页面滚动 */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased selection:bg-blue-200">
+
+<div class="max-w-6xl mx-auto p-4 md:p-6 lg:py-10 flex flex-col md:flex-row gap-6">
+    
+    <!-- 左侧导航和理论讲解 -->
+    <div class="w-full md:w-1/3 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden flex flex-col h-[85vh]">
+        <div class="p-6 bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+            <h1 class="text-2xl font-bold mb-2">微积分之旅</h1>
+            <p class="text-sm opacity-90">理解“化曲为直”与“无限逼近”的艺术</p>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto">
+            <!-- 导航标签 -->
+            <div class="flex border-b border-gray-200">
+                <button id="tab-derivative" class="flex-1 py-3 text-sm font-semibold text-center transition-colors tab-active" onclick="switchTab('derivative')">
+                    1. 导数 (微分)
+                </button>
+                <button id="tab-integral" class="flex-1 py-3 text-sm font-semibold text-center text-gray-500 hover:bg-gray-50 transition-colors" onclick="switchTab('integral')">
+                    2. 积分
+                </button>
+            </div>
+
+            <!-- 导数理论讲解 -->
+            <div id="content-derivative" class="p-6 space-y-4">
+                <h2 class="text-xl font-bold text-gray-900">导数：捕捉瞬息万变</h2>
+                <p class="text-sm leading-relaxed text-gray-600">
+                    世界是在不断变化的。一辆车的速度、股票的价格、甚至你喝热咖啡时的温度，都在变。微积分中的<b>导数（Derivative）</b>就是用来衡量“在极其短暂的一瞬间，事物改变得有多快”的工具。
+                </p>
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <h3 class="font-semibold text-blue-800 mb-2">直观感受：</h3>
+                    <p class="text-sm text-blue-900 mb-2">
+                        如果我们想知道曲线上某一点 $A$ 的“切线”（也就是这一瞬间的变化趋势），我们可以先在曲线上找另一点 $B$，连一条直线（割线）。
+                    </p>
+                    <p class="text-sm text-blue-900 font-bold">
+                        然后，让点 $B$ 不断向点 $A$ 靠近（即距离 $\Delta x \to 0$）。
+                    </p>
+                    <p class="text-sm text-blue-900 mt-2">
+                        你会看到，当它们几乎重合时，这条割线就变成了切线！这就是极限的思想。
+                    </p>
+                </div>
+                <div class="text-sm text-gray-700">
+                    数学表达式：
+                    $$f'(x) = \lim_{\Delta x \to 0} \frac{f(x+\Delta x) - f(x)}{\Delta x}$$
+                </div>
+            </div>
+
+            <!-- 积分理论讲解 -->
+            <div id="content-integral" class="p-6 space-y-4 hidden">
+                <h2 class="text-xl font-bold text-gray-900">积分：累积微小的力量</h2>
+                <p class="text-sm leading-relaxed text-gray-600">
+                    如果说导数是“拆分”和“看瞬间”，那么<b>积分（Integral）</b>就是“合并”和“看全局”。积分用来计算曲线下方的面积、不规则物体的体积、或是随时间变化的总位移。
+                </p>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                    <h3 class="font-semibold text-green-800 mb-2">直观感受：黎曼和</h3>
+                    <p class="text-sm text-green-900 mb-2">
+                        我们怎么算出一个弯曲的形状的面积？古人的智慧是：把它切成很多个我们认识的形状，比如长方形。
+                    </p>
+                    <p class="text-sm text-green-900 font-bold">
+                        把曲线下的面积切成 $n$ 个小长方形。当我们把长方形切得越来越细（$n \to \infty$）时，长方形的总面积就完美贴合了曲线！
+                    </p>
+                </div>
+                <div class="text-sm text-gray-700">
+                    数学表达式：
+                    $$\int_a^b f(x) dx = \lim_{n \to \infty} \sum_{i=1}^n f(x_i) \Delta x$$
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧交互可视化区域 -->
+    <div class="w-full md:w-2/3 bg-white rounded-2xl shadow-lg border border-gray-100 p-6 flex flex-col relative h-[85vh]">
+        
+        <!-- 导数控制区 -->
+        <div id="controls-derivative" class="mb-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-2">
+                <label class="font-semibold text-gray-700">调整 B 点与 A 点的距离 ($\Delta x$): <span id="dx-value" class="text-blue-600 font-mono font-bold">2.000</span></label>
+            </div>
+            <input type="range" id="slider-dx" min="0.001" max="4" step="0.001" value="2" oninput="render()">
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>无限接近 0 (切线)</span>
+                <span>很远 (割线)</span>
+            </div>
+        </div>
+
+        <!-- 积分控制区 -->
+        <div id="controls-integral" class="mb-4 bg-gray-50 p-4 rounded-xl border border-gray-200 hidden">
+            <div class="flex justify-between items-center mb-2">
+                <label class="font-semibold text-gray-700">调整矩形的数量 ($n$): <span id="n-value" class="text-green-600 font-mono font-bold">4</span></label>
+            </div>
+            <input type="range" id="slider-n" min="1" max="100" step="1" value="4" oninput="render()">
+            <div class="flex justify-between text-xs text-gray-400 mt-1">
+                <span>1 个 (粗略估计)</span>
+                <span>100 个 (极度精确)</span>
+            </div>
+        </div>
+
+        <!-- 画布 -->
+        <div class="flex-1 w-full bg-slate-900 rounded-xl overflow-hidden relative shadow-inner">
+            <canvas id="math-canvas" class="w-full h-full block"></canvas>
+            
+            <!-- 悬浮数据显示 -->
+            <div id="data-overlay" class="absolute top-4 left-4 bg-black/60 backdrop-blur text-white p-3 rounded-lg font-mono text-sm border border-white/10 hidden md:block">
+                <!-- 动态数据将插入到这里 -->
+            </div>
+        </div>
+
+        <div class="mt-4 text-center text-sm text-gray-500">
+            微积分基本定理告诉我们：求导（计算斜率）和积分（计算面积）互为逆运算。这被称为“上帝的公式”。
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 状态管理 ---
+    let currentMode = 'derivative'; // 'derivative' 或 'integral'
+    const canvas = document.getElementById('math-canvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    
+    // 逻辑坐标系范围
+    const xMin = -1, xMax = 11;
+    const yMin = -2, yMax = 12;
+
+    // --- 数学函数定义 ---
+    // 导数演示用的函数 f(x) = 0.2 * x^2 + 2
+    function f_deriv(x) {
+        return 0.15 * x * x + 1;
+    }
+    
+    // 积分演示用的函数 f(x) = -0.2 * (x-5)^2 + 8
+    function f_integ(x) {
+        return -0.2 * Math.pow(x - 5, 2) + 9;
+    }
+
+    // --- 初始化和响应式画布 ---
+    function resizeCanvas() {
+        // 设置设备像素比以保证高清屏幕下的清晰度
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        canvas.style.width = `${rect.width}px`;
+        canvas.style.height = `${rect.height}px`;
+        render();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- 坐标映射工具 ---
+    function mapX(x) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        return ((x - xMin) / (xMax - xMin)) * rect.width;
+    }
+    function mapY(y) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        return rect.height - ((y - yMin) / (yMax - yMin)) * rect.height;
+    }
+
+    // --- 绘图基础函数 ---
+    function drawGridAndAxes() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        ctx.fillStyle = '#0f172a'; // slate-900
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#334155'; // slate-700
+        
+        // 绘制网格
+        for (let i = Math.ceil(xMin); i <= xMax; i++) {
+            ctx.beginPath();
+            ctx.moveTo(mapX(i), 0);
+            ctx.lineTo(mapX(i), rect.height);
+            ctx.stroke();
+        }
+        for (let i = Math.ceil(yMin); i <= yMax; i++) {
+            ctx.beginPath();
+            ctx.moveTo(0, mapY(i));
+            ctx.lineTo(rect.width, mapY(i));
+            ctx.stroke();
+        }
+
+        // 绘制坐标轴
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#94a3b8'; // slate-400
+        // X 轴
+        if (yMin <= 0 && yMax >= 0) {
+            ctx.beginPath();
+            ctx.moveTo(0, mapY(0));
+            ctx.lineTo(rect.width, mapY(0));
+            ctx.stroke();
+        }
+        // Y 轴
+        if (xMin <= 0 && xMax >= 0) {
+            ctx.beginPath();
+            ctx.moveTo(mapX(0), 0);
+            ctx.lineTo(mapX(0), rect.height);
+            ctx.stroke();
+        }
+    }
+
+    function drawFunctionCurve(func, color) {
+        ctx.beginPath();
+        const rect = canvas.parentElement.getBoundingClientRect();
+        for (let px = 0; px <= rect.width; px++) {
+            // 将像素 x 转换为逻辑 x
+            const logicalX = xMin + (px / rect.width) * (xMax - xMin);
+            const logicalY = func(logicalX);
+            const py = mapY(logicalY);
+            
+            if (px === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
+
+    // --- 导数渲染逻辑 ---
+    function renderDerivative() {
+        const dx = parseFloat(document.getElementById('slider-dx').value);
+        document.getElementById('dx-value').innerText = dx.toFixed(3);
+        
+        drawGridAndAxes();
+        drawFunctionCurve(f_deriv, '#60a5fa'); // blue-400
+
+        const x0 = 3; // 固定的 A 点 x 坐标
+        const y0 = f_deriv(x0);
+        
+        const x1 = x0 + dx; // B 点 x 坐标
+        const y1 = f_deriv(x1);
+
+        // 计算割线斜率
+        const slope = (y1 - y0) / dx;
+        
+        // 绘制辅助线和直角三角形
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(mapX(x0), mapY(y0));
+        ctx.lineTo(mapX(x1), mapY(y0));
+        ctx.lineTo(mapX(x1), mapY(y1));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 绘制割线/切线
+        ctx.strokeStyle = dx < 0.1 ? '#f87171' : '#fcd34d'; // 很小的时候变红色（切线），否则黄色（割线）
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // 延长这条线使其贯穿屏幕
+        const lineLeftX = xMin;
+        const lineLeftY = y0 + slope * (xMin - x0);
+        const lineRightX = xMax;
+        const lineRightY = y0 + slope * (xMax - x0);
+        ctx.moveTo(mapX(lineLeftX), mapY(lineLeftY));
+        ctx.lineTo(mapX(lineRightX), mapY(lineRightY));
+        ctx.stroke();
+
+        // 绘制点 A 和 B
+        ctx.fillStyle = '#f87171'; // red-400
+        ctx.beginPath();
+        ctx.arc(mapX(x0), mapY(y0), 6, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#fbbf24'; // amber-400
+        ctx.beginPath();
+        ctx.arc(mapX(x1), mapY(y1), 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 绘制标签文本
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '14px monospace';
+        ctx.fillText('A', mapX(x0) - 20, mapY(y0) - 10);
+        ctx.fillText('B', mapX(x1) + 10, mapY(y1) - 10);
+
+        // 更新覆盖层数据
+        const trueSlope = 2 * 0.15 * x0; // f'(x) = 0.3x -> f'(3) = 0.9
+        const overlay = document.getElementById('data-overlay');
+        overlay.innerHTML = `
+            <div class="text-gray-300 mb-1">A点固定坐标: (3, ${y0.toFixed(2)})</div>
+            <div class="text-gray-300 mb-2">B点动态移动: (${x1.toFixed(2)}, ${y1.toFixed(2)})</div>
+            <div class="mb-2 ${dx < 0.1 ? 'text-red-400' : 'text-yellow-400'}">
+                割线斜率 k = (yB-yA)/Δx <br>
+                = ${slope.toFixed(4)}
+            </div>
+            <div class="text-white pt-2 border-t border-white/20">
+                真实切线斜率 (极限): ${trueSlope.toFixed(4)}
+            </div>
+            ${dx < 0.01 ? '<div class="text-red-400 font-bold mt-1 animate-pulse">极限已达到！割线变为切线！</div>' : ''}
+        `;
+    }
+
+    // --- 积分渲染逻辑 ---
+    function renderIntegral() {
+        const n = parseInt(document.getElementById('slider-n').value);
+        document.getElementById('n-value').innerText = n;
+        
+        drawGridAndAxes();
+        
+        // 积分区间
+        const a = 1;
+        const b = 9;
+        const dx = (b - a) / n;
+        
+        let areaSum = 0;
+
+        // 绘制矩形 (黎曼和)
+        ctx.strokeStyle = 'rgba(7ade, 128, 255, 0.8)';
+        
+        for (let i = 0; i < n; i++) {
+            const rectX = a + i * dx;
+            // 使用左端点高度
+            const rectY = f_integ(rectX);
+            areaSum += rectY * dx;
+
+            const pxX = mapX(rectX);
+            const pxW = mapX(rectX + dx) - mapX(rectX);
+            const pxY = mapY(rectY);
+            const pxH = mapY(0) - pxY;
+
+            // 渐变填充，更好看
+            let gradient = ctx.createLinearGradient(0, pxY, 0, pxY + pxH);
+            gradient.addColorStop(0, 'rgba(74, 222, 128, 0.4)'); // green-400
+            gradient.addColorStop(1, 'rgba(74, 222, 128, 0.1)');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(pxX, pxY, pxW, pxH);
+            
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.8)'; // green-500
+            ctx.lineWidth = n > 50 ? 0.5 : 1.5;
+            ctx.strokeRect(pxX, pxY, pxW, pxH);
+        }
+
+        // 最后绘制曲线，压在矩形上面
+        drawFunctionCurve(f_integ, '#34d399'); // emerald-400
+
+        // 精确面积计算积分 (解析解)
+        // F(x) = -0.2 * ((x-5)^3 / 3) + 9x
+        function F(x) {
+            return -0.2 * (Math.pow(x - 5, 3) / 3) + 9 * x;
+        }
+        const trueArea = F(b) - F(a);
+
+        // 更新覆盖层数据
+        const overlay = document.getElementById('data-overlay');
+        overlay.innerHTML = `
+            <div class="text-gray-300 mb-1">积分区间: [${a}, ${b}]</div>
+            <div class="text-gray-300 mb-2">每个矩形宽度 Δx = ${dx.toFixed(4)}</div>
+            <div class="mb-2 text-green-400">
+                矩形面积总和 (黎曼和):<br>
+                <span class="text-lg font-bold">∑ = ${areaSum.toFixed(4)}</span>
+            </div>
+            <div class="text-white pt-2 border-t border-white/20">
+                真实微积分面积 (无穷极限):<br>
+                <span class="text-lg font-bold">∫ = ${trueArea.toFixed(4)}</span>
+            </div>
+            <div class="text-gray-400 text-xs mt-2">
+                误差: ${Math.abs(trueArea - areaSum).toFixed(4)}
+            </div>
+            ${n === 100 ? '<div class="text-green-400 font-bold mt-1 animate-pulse">极细分！面积完美贴合！</div>' : ''}
+        `;
+    }
+
+    // --- 主渲染调度 ---
+    function render() {
+        if (currentMode === 'derivative') {
+            renderDerivative();
+        } else {
+            renderIntegral();
+        }
+    }
+
+    // --- 标签切换逻辑 ---
+    function switchTab(mode) {
+        currentMode = mode;
+        
+        // 更新标签样式
+        const tabD = document.getElementById('tab-derivative');
+        const tabI = document.getElementById('tab-integral');
+        if (mode === 'derivative') {
+            tabD.className = "flex-1 py-3 text-sm font-semibold text-center transition-colors tab-active";
+            tabI.className = "flex-1 py-3 text-sm font-semibold text-center text-gray-500 hover:bg-gray-50 transition-colors";
+            
+            document.getElementById('content-derivative').classList.remove('hidden');
+            document.getElementById('content-integral').classList.add('hidden');
+            
+            document.getElementById('controls-derivative').classList.remove('hidden');
+            document.getElementById('controls-integral').classList.add('hidden');
+        } else {
+            tabI.className = "flex-1 py-3 text-sm font-semibold text-center transition-colors tab-active";
+            tabD.className = "flex-1 py-3 text-sm font-semibold text-center text-gray-500 hover:bg-gray-50 transition-colors";
+            
+            document.getElementById('content-integral').classList.remove('hidden');
+            document.getElementById('content-derivative').classList.add('hidden');
+            
+            document.getElementById('controls-integral').classList.remove('hidden');
+            document.getElementById('controls-derivative').classList.add('hidden');
+        }
+        
+        // 重新渲染画布
+        render();
+    }
+
+    // 初始化
+    setTimeout(() => {
+        resizeCanvas();
+    }, 100); // 稍微延迟等待字体和布局加载
+
+</script>
+</body>
+</html>

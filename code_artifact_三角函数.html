@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三角函数图像可视化演示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 自定义滑块样式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        .math-font { font-family: 'Times New Roman', Times, serif; font-style: italic; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 flex flex-col items-center font-sans text-slate-800">
+
+    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- 头部 -->
+        <div class="bg-indigo-600 text-white p-6 text-center">
+            <h1 class="text-2xl font-bold mb-2">三角函数波浪曲线演示</h1>
+            <p class="text-indigo-100 text-sm">X轴代表角度(°)，Y轴代表数值。观察单位圆的旋转是如何变成连绵的波浪的。</p>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="p-6 border-b border-slate-100">
+            <div class="flex flex-wrap gap-4 justify-center mb-6">
+                <label class="flex items-center space-x-2 cursor-pointer bg-red-50 px-4 py-2 rounded-lg border border-red-200 hover:bg-red-100 transition">
+                    <input type="checkbox" id="checkSin" checked class="w-4 h-4 text-red-600 rounded focus:ring-red-500">
+                    <span class="font-semibold text-red-600"><span class="math-font">sin</span> (正弦波)</span>
+                </label>
+                
+                <label class="flex items-center space-x-2 cursor-pointer bg-blue-50 px-4 py-2 rounded-lg border border-blue-200 hover:bg-blue-100 transition">
+                    <input type="checkbox" id="checkCos" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    <span class="font-semibold text-blue-600"><span class="math-font">cos</span> (余弦波)</span>
+                </label>
+
+                <label class="flex items-center space-x-2 cursor-pointer bg-green-50 px-4 py-2 rounded-lg border border-green-200 hover:bg-green-100 transition">
+                    <!-- 默认关闭 tan，因为它的线比较狂野，容易遮挡视线 -->
+                    <input type="checkbox" id="checkTan" class="w-4 h-4 text-green-600 rounded focus:ring-green-500">
+                    <span class="font-semibold text-green-600"><span class="math-font">tan</span> (正切曲线)</span>
+                </label>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-semibold text-slate-600">滑动查看特定角度：</span>
+                    <span class="text-lg font-bold text-indigo-600" id="angleDisplay">0°</span>
+                </div>
+                <input type="range" id="angleSlider" min="-360" max="360" value="0" step="1">
+                
+                <div class="grid grid-cols-3 gap-4 mt-4 text-center">
+                    <div class="bg-white p-2 rounded shadow-sm border border-slate-100">
+                        <div class="text-sm text-slate-500">sin (Y坐标/高度)</div>
+                        <div class="font-mono font-bold text-red-600 text-lg" id="valSin">0.00</div>
+                    </div>
+                    <div class="bg-white p-2 rounded shadow-sm border border-slate-100">
+                        <div class="text-sm text-slate-500">cos (X坐标/水平)</div>
+                        <div class="font-mono font-bold text-blue-600 text-lg" id="valCos">1.00</div>
+                    </div>
+                    <div class="bg-white p-2 rounded shadow-sm border border-slate-100">
+                        <div class="text-sm text-slate-500">tan (斜率)</div>
+                        <div class="font-mono font-bold text-green-600 text-lg" id="valTan">0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 画布区域 -->
+        <div class="p-4 flex justify-center bg-slate-50 relative w-full overflow-x-auto">
+            <canvas id="graphCanvas" class="bg-white border border-slate-200 rounded-lg shadow-sm w-full min-w-[600px] h-[400px]"></canvas>
+        </div>
+        
+        <div class="p-4 text-sm text-slate-500 text-center">
+            注意观察：当角度达到 90° 或 270° 时，正切曲线 (tan) 会飞向无限大/无限小（代表斜率垂直，坡度无穷）。
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const angleSlider = document.getElementById('angleSlider');
+        const angleDisplay = document.getElementById('angleDisplay');
+        const checkSin = document.getElementById('checkSin');
+        const checkCos = document.getElementById('checkCos');
+        const checkTan = document.getElementById('checkTan');
+
+        const valSin = document.getElementById('valSin');
+        const valCos = document.getElementById('valCos');
+        const valTan = document.getElementById('valTan');
+
+        // 处理高分屏清晰度
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            draw();
+        }
+
+        // 画图参数
+        const xMin = -360;
+        const xMax = 360;
+        const yMax = 2.5; // 画布显示的Y轴范围 (-2.5 到 2.5)
+        
+        function draw() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            
+            ctx.clearRect(0, 0, width, height);
+
+            const originX = width / 2;
+            const originY = height / 2;
+            
+            // X轴每度占用的像素
+            const scaleX = width / (xMax - xMin);
+            // Y轴每个单位占用的像素
+            const scaleY = height / (yMax * 2);
+
+            // 1. 画网格和坐标轴
+            drawGrid(originX, originY, width, height, scaleX, scaleY);
+
+            // 2. 画函数曲线
+            if (checkTan.checked) drawCurve(Math.tan, '#10b981', originX, originY, scaleX, scaleY, 'tan');
+            if (checkCos.checked) drawCurve(Math.cos, '#3b82f6', originX, originY, scaleX, scaleY, 'cos');
+            if (checkSin.checked) drawCurve(Math.sin, '#ef4444', originX, originY, scaleX, scaleY, 'sin');
+
+            // 3. 画当前滑块角度的指示线和点
+            drawIndicator(originX, originY, height, scaleX, scaleY);
+        }
+
+        function drawGrid(originX, originY, width, height, scaleX, scaleY) {
+            ctx.lineWidth = 1;
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+
+            // 画X轴和Y轴的辅助网格 (每 90 度一条线)
+            for (let angle = xMin; angle <= xMax; angle += 90) {
+                const x = originX + angle * scaleX;
+                
+                // 垂直网格线
+                ctx.beginPath();
+                ctx.strokeStyle = angle === 0 ? '#64748b' : '#e2e8f0'; // 0度为Y轴主线
+                ctx.lineWidth = angle === 0 ? 2 : 1;
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+
+                // X轴刻度文字
+                if (angle !== 0 || true) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(angle + '°', x, originY + 8);
+                }
+            }
+
+            // 画水平网格线 (Y轴刻度 2, 1, 0, -1, -2)
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            [-2, -1, 0, 1, 2].forEach(val => {
+                const y = originY - val * scaleY;
+                ctx.beginPath();
+                ctx.strokeStyle = val === 0 ? '#64748b' : '#e2e8f0'; // 0为X轴主线
+                ctx.lineWidth = val === 0 ? 2 : 1;
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+
+                if (val !== 0) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(val, originX - 8, y);
+                }
+            });
+        }
+
+        function drawCurve(func, color, originX, originY, scaleX, scaleY, type) {
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            
+            let isDrawing = false;
+
+            for (let angle = xMin; angle <= xMax; angle += 1) {
+                // 将角度转换为弧度进行计算 (Math.sin/cos/tan 需要弧度)
+                const rad = angle * Math.PI / 180;
+                const val = func(rad);
+                
+                const x = originX + angle * scaleX;
+                const y = originY - val * scaleY;
+
+                // 处理正切曲线飞向无穷大的断点，防止画出穿过屏幕的斜线
+                if (type === 'tan' && Math.abs(val) > yMax + 1) {
+                    isDrawing = false;
+                    continue;
+                }
+
+                if (!isDrawing) {
+                    ctx.moveTo(x, y);
+                    isDrawing = true;
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
+        }
+
+        function drawIndicator(originX, originY, height, scaleX, scaleY) {
+            const angle = parseInt(angleSlider.value);
+            const rad = angle * Math.PI / 180;
+            const x = originX + angle * scaleX;
+
+            // 绘制当前角度的垂直指示线
+            ctx.beginPath();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+            ctx.stroke();
+            ctx.setLineDash([]); // 恢复实线
+
+            // 计算当前角度对应的数值并在画布上打点
+            const sinVal = Math.sin(rad);
+            const cosVal = Math.cos(rad);
+            const tanVal = Math.tan(rad);
+
+            valSin.textContent = sinVal.toFixed(2);
+            valCos.textContent = cosVal.toFixed(2);
+            
+            // Tan 在 90 和 270 度附近是无意义的(无穷大/无穷小)
+            if (angle % 180 === 90 || angle % 180 === -90) {
+                valTan.textContent = "∞";
+            } else {
+                valTan.textContent = tanVal.toFixed(2);
+            }
+
+            // 画交叉点
+            if (checkSin.checked) drawDot(x, originY - sinVal * scaleY, '#ef4444');
+            if (checkCos.checked) drawDot(x, originY - cosVal * scaleY, '#3b82f6');
+            
+            // 只有当 tan 值在可见范围内时才画点
+            if (checkTan.checked && Math.abs(tanVal) <= yMax + 1) {
+                drawDot(x, originY - tanVal * scaleY, '#10b981');
+            }
+        }
+
+        function drawDot(x, y, color) {
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 监听滑块和复选框事件
+        angleSlider.addEventListener('input', (e) => {
+            angleDisplay.textContent = e.target.value + '°';
+            draw();
+        });
+
+        [checkSin, checkCos, checkTan].forEach(cb => {
+            cb.addEventListener('change', draw);
+        });
+
+        // 监听窗口大小变化以重绘
+        window.addEventListener('resize', resizeCanvas);
+
+        // 初始渲染
+        // 给一点点延迟确保容器已经渲染完毕再计算宽度
+        setTimeout(() => {
+            resizeCanvas();
+        }, 50);
+
+    </script>
+</body>
+</html>

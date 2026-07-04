@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>正多边形逼近圆 (极限思想)</title>
+    <!-- 引入 Tailwind CSS 进行样式管理 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc; /* Tailwind slate-50 */
+            color: #334155; /* Tailwind slate-700 */
+        }
+        canvas {
+            /* 确保 Canvas 在不同屏幕下都能很好显示 */
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem; /* 圆角 */
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="max-w-4xl w-full bg-white rounded-xl shadow-lg p-6 md:p-8 flex flex-col md:flex-row gap-8">
+        
+        <!-- 左侧：画布控制区 -->
+        <div class="w-full md:w-1/2 flex flex-col items-center">
+            <h1 class="text-2xl font-bold text-slate-800 mb-2">正多边形逼近圆</h1>
+            <p class="text-sm text-slate-500 mb-6 text-center">拖动滑块增加边数，观察多边形如何逼近圆形，体会微积分中的极限思想。</p>
+            
+            <!-- Canvas 容器 -->
+            <div class="relative w-full aspect-square max-w-[400px] mb-6">
+                <canvas id="geometryCanvas" width="400" height="400"></canvas>
+            </div>
+
+            <!-- 控制滑块 -->
+            <div class="w-full max-w-[400px]">
+                <div class="flex justify-between items-center mb-2">
+                    <label for="sidesSlider" class="font-semibold text-slate-700">边数 (n):</label>
+                    <span id="sidesValue" class="text-lg font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">3</span>
+                </div>
+                <input type="range" id="sidesSlider" min="3" max="100" value="3" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                <div class="flex justify-between text-xs text-slate-400 mt-1">
+                    <span>3 (三角形)</span>
+                    <span>100 (接近圆)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：数据展示区 -->
+        <div class="w-full md:w-1/2 flex flex-col justify-center">
+            <div class="bg-slate-50 p-6 rounded-lg border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2 border-slate-200">实时数据对比</h2>
+                
+                <!-- 基础参数设定 -->
+                <div class="mb-4">
+                    <p class="text-sm text-slate-500">假设圆的半径 (R) = <span class="font-mono font-bold text-slate-700">100</span> 单位</p>
+                </div>
+
+                <!-- 面积对比 -->
+                <div class="mb-6">
+                    <h3 class="font-semibold text-slate-700 mb-2 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                        面积 (Area)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-indigo-50 p-3 rounded border border-indigo-100">
+                            <p class="text-xs text-indigo-600 mb-1">当前正 <span id="lbl-n-area" class="font-bold">3</span> 边形</p>
+                            <p id="polyArea" class="font-mono text-lg font-bold text-slate-800">0.00</p>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded border border-emerald-100">
+                            <p class="text-xs text-emerald-600 mb-1">外接圆 (极限值)</p>
+                            <p id="circleArea" class="font-mono text-lg font-bold text-slate-800">0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 周长对比 -->
+                <div>
+                    <h3 class="font-semibold text-slate-700 mb-2 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        周长 (Perimeter)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-rose-50 p-3 rounded border border-rose-100">
+                            <p class="text-xs text-rose-600 mb-1">当前正 <span id="lbl-n-perim" class="font-bold">3</span> 边形</p>
+                            <p id="polyPerim" class="font-mono text-lg font-bold text-slate-800">0.00</p>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded border border-emerald-100">
+                            <p class="text-xs text-emerald-600 mb-1">外接圆 (极限值)</p>
+                            <p id="circlePerim" class="font-mono text-lg font-bold text-slate-800">0.00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 差值提示 -->
+                <div class="mt-6 pt-4 border-t border-slate-200 text-sm">
+                    <p class="text-slate-600">面积误差: <span id="areaDiff" class="font-mono font-bold text-red-500">0.00%</span></p>
+                    <p class="text-slate-600 mt-1">周长误差: <span id="perimDiff" class="font-mono font-bold text-red-500">0.00%</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取 DOM 元素
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('sidesSlider');
+        const sidesValueDisplay = document.getElementById('sidesValue');
+        
+        // 获取数据展示 DOM
+        const elPolyArea = document.getElementById('polyArea');
+        const elCircleArea = document.getElementById('circleArea');
+        const elPolyPerim = document.getElementById('polyPerim');
+        const elCirclePerim = document.getElementById('circlePerim');
+        const elAreaDiff = document.getElementById('areaDiff');
+        const elPerimDiff = document.getElementById('perimDiff');
+        
+        // 动态标签更新
+        const lblNArea = document.getElementById('lbl-n-area');
+        const lblNPerim = document.getElementById('lbl-n-perim');
+
+        // 设置常量
+        const R = 150; // Canvas 中圆的实际绘制半径
+        const LOGICAL_R = 100; // 用于计算和显示的逻辑半径 (方便展示)
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+
+        // 计算圆的理论值
+        const TRUE_CIRCLE_AREA = Math.PI * Math.pow(LOGICAL_R, 2);
+        const TRUE_CIRCLE_PERIM = 2 * Math.PI * LOGICAL_R;
+
+        // 初始化显示圆的理论值
+        elCircleArea.textContent = TRUE_CIRCLE_AREA.toFixed(2);
+        elCirclePerim.textContent = TRUE_CIRCLE_PERIM.toFixed(2);
+
+        /**
+         * 绘制正多边形并计算数据
+         * @param {number} n 边数
+         */
+        function drawPolygonAndCalculate(n) {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. 绘制辅助外接圆 (虚线)
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, R, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#e2e8f0'; // slate-200
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]); // 虚线模式
+            ctx.stroke();
+            ctx.setLineDash([]); // 恢复实线
+
+            // 2. 绘制正 n 边形
+            ctx.beginPath();
+            // 初始角度设为 -90度 (让多边形顶点朝上)
+            let startAngle = -Math.PI / 2;
+            
+            for (let i = 0; i <= n; i++) {
+                // 计算每个顶点的角度 (2 * PI / n 为每个内角的弧度)
+                let angle = startAngle + i * (2 * Math.PI / n);
+                // 极坐标转直角坐标
+                let x = centerX + R * Math.cos(angle);
+                let y = centerY + R * Math.sin(angle);
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+
+            // 填充和描边多边形
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.2)'; // blue-500 with opacity
+            ctx.fill();
+            ctx.strokeStyle = '#2563eb'; // blue-600
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 为了更直观，画出中心到顶点的辅助线（可选，当边数很大时会显得乱，这里限制一下）
+            if (n <= 20) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                    let angle = startAngle + i * (2 * Math.PI / n);
+                    let x = centerX + R * Math.cos(angle);
+                    let y = centerY + R * Math.sin(angle);
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)'; // slate-400 with opacity
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            // 提取第一条边的两个顶点坐标，用于高亮显示
+            const angle0 = startAngle;
+            const angle1 = startAngle + (2 * Math.PI / n);
+            
+            const x0 = centerX + R * Math.cos(angle0);
+            const y0 = centerY + R * Math.sin(angle0);
+            const x1 = centerX + R * Math.cos(angle1);
+            const y1 = centerY + R * Math.sin(angle1);
+
+            // 1. 高亮并标注半径 (圆心到顶点的距离)
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x0, y0);
+            ctx.strokeStyle = '#f59e0b'; // amber-500
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 半径文字带白色描边 (防止被网格线或图形干扰)
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeText(`R = ${LOGICAL_R}`, centerX + 8, centerY - R / 2);
+            ctx.fillStyle = '#d97706'; // amber-600
+            ctx.fillText(`R = ${LOGICAL_R}`, centerX + 8, centerY - R / 2);
+
+            // 2. 高亮并标注第一条边长
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.strokeStyle = '#10b981'; // emerald-500
+            ctx.lineWidth = 3; // 加粗突出显示
+            ctx.stroke();
+
+            // 计算逻辑边长
+            const logicalSide = 2 * LOGICAL_R * Math.sin(Math.PI / n);
+            
+            // 边长文字位置：计算边中点，并沿着法线方向向外平移
+            const midAngle = startAngle + Math.PI / n;
+            const textR = R + 22; // 推到多边形外部一点，防止遮挡图形
+            const textX = centerX + textR * Math.cos(midAngle);
+            const textY = centerY + textR * Math.sin(midAngle);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeText(`边长 ≈ ${logicalSide.toFixed(2)}`, textX, textY);
+            ctx.fillStyle = '#059669'; // emerald-600
+            ctx.fillText(`边长 ≈ ${logicalSide.toFixed(2)}`, textX, textY);
+
+            // 3. 计算逻辑面积和周长
+            // 计算单个等腰三角形的面积: 1/2 * r * r * sin(theta)
+            // 角度 theta = 2*PI / n
+            const angle = (2 * Math.PI) / n;
+            const singleTriangleArea = 0.5 * Math.pow(LOGICAL_R, 2) * Math.sin(angle);
+            const polyArea = n * singleTriangleArea;
+
+            // 计算单条边的长度 (余弦定理或简单的三角函数)
+            // side = 2 * r * sin(theta/2)
+            const sideLength = 2 * LOGICAL_R * Math.sin(angle / 2);
+            const polyPerim = n * sideLength;
+
+            // 4. 更新 UI 数据
+            elPolyArea.textContent = polyArea.toFixed(2);
+            elPolyPerim.textContent = polyPerim.toFixed(2);
+            
+            lblNArea.textContent = n;
+            lblNPerim.textContent = n;
+
+            // 计算误差百分比
+            const errArea = Math.abs((TRUE_CIRCLE_AREA - polyArea) / TRUE_CIRCLE_AREA) * 100;
+            const errPerim = Math.abs((TRUE_CIRCLE_PERIM - polyPerim) / TRUE_CIRCLE_PERIM) * 100;
+
+            elAreaDiff.textContent = errArea.toFixed(4) + '%';
+            elPerimDiff.textContent = errPerim.toFixed(4) + '%';
+            
+            // 动态改变误差颜色 (误差越小越绿)
+            elAreaDiff.className = errArea < 1 ? "font-mono font-bold text-emerald-500" : "font-mono font-bold text-red-500";
+            elPerimDiff.className = errPerim < 1 ? "font-mono font-bold text-emerald-500" : "font-mono font-bold text-red-500";
+        }
+
+        // 监听滑块变化
+        slider.addEventListener('input', function(e) {
+            const n = parseInt(e.target.value);
+            sidesValueDisplay.textContent = n;
+            
+            // 如果边数很大，可以给一个特殊的提示
+            if(n === 100) {
+                sidesValueDisplay.textContent = "100 (几乎是圆!)";
+                sidesValueDisplay.classList.add('bg-emerald-100', 'text-emerald-700');
+                sidesValueDisplay.classList.remove('bg-blue-100', 'text-blue-600');
+            } else {
+                sidesValueDisplay.classList.remove('bg-emerald-100', 'text-emerald-700');
+                sidesValueDisplay.classList.add('bg-blue-100', 'text-blue-600');
+            }
+
+            drawPolygonAndCalculate(n);
+        });
+
+        // 初始化绘制
+        drawPolygonAndCalculate(parseInt(slider.value));
+    </script>
+</body>
+</html>
