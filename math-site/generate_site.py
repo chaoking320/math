@@ -1316,16 +1316,12 @@ def render_sidebar(nav, current_file='', path_prefix=''):
 # ── 主流程 ──────────────────────────────────────
 
 def main():
-    # 清理并创建输出目录
-    recreated = False
-    if OUTPUT_DIR.exists():
-        try:
-            shutil.rmtree(OUTPUT_DIR)
-            recreated = True
-        except PermissionError:
-            pass
-    if recreated or not OUTPUT_DIR.exists():
-        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    # 创建输出目录（沙箱环境：不清理，直接 exist_ok 写入）
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        (OUTPUT_DIR / '.keep').unlink()
+    except Exception:
+        pass
     
     # 写入CSS
     css_dir = OUTPUT_DIR / 'styles.css'

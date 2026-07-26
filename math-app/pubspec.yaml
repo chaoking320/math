@@ -1,0 +1,31 @@
+name: math_app
+description: 智擎数学 - 从小学到大学的数学学习 App（安卓 + 苹果）
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # WebView 内核，加载现有数学网站内容
+  webview_flutter: ^4.10.0
+  # 主题状态管理
+  provider: ^6.1.2
+  # 主题持久化
+  shared_preferences: ^2.3.2
+  # 网络连通性检测（离线提示）
+  connectivity_plus: ^6.0.5
+  # 入场动画（让 App 眼前一亮）
+  animate_do: ^3.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/
